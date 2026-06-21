@@ -1,0 +1,352 @@
+/* CSSカスタムプロパティ（パステルカラーテーマの管理） */
+:root {
+    --bg-light: linear-gradient(135deg, #FFE5EC, #F0E6FF, #E8F0FE);
+    --bg-dark: linear-gradient(135deg, #1C1A27, #2C2638); /* パステル風味を残したダークな夜空 */
+    --primary-color: #D4C1EC; /* パステルパープル */
+    --primary-hover: #C1ACC7;
+    --accent-color: #FFB7B2; /* パステルピンク */
+    --accent-hover: #FFA09E;
+    --text-color: #4A4A4A;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --border-radius: 20px;
+    --shadow: 0 10px 30px rgba(199, 206, 234, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    transition: background 1.5s ease;
+}
+
+/* 癒やされ時（夜空）の設定 */
+body.night-mode {
+    background: var(--bg-dark);
+    color: #F0E6FF;
+}
+
+/* Canvasの最前面配置設定 */
+#fireworksCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999; /* フォームの手前に火花を描画 */
+    pointer-events: none; /* 下にある入力欄やボタンのクリック操作を通す */
+}
+
+/* アプリ本体のコンテナ */
+.app-container {
+    position: relative;
+    z-index: 2; /* Canvas（999）の下に潜り込ませる */
+    width: 90%;
+    max-width: 500px;
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    transition: background 1s ease, border 1s ease;
+}
+
+/* 癒やされ（花火）中の透過処理（文字やコンテナを薄くする） */
+.app-container.shrunk-opacity {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
+/* 癒やされ中に薄くする要素 */
+.app-container.shrunk-opacity header,
+.app-container.shrunk-opacity .tabs,
+.app-container.shrunk-opacity #form-container {
+    opacity: 0.15;
+    pointer-events: none;
+    transition: opacity 1s ease;
+}
+
+/* メッセージと操作ボタンは癒やされ中もはっきりと表示させる */
+.app-container.shrunk-opacity #message-container,
+.app-container.shrunk-opacity .button-container {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+header h1 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #6C5B7B;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    transition: color 1s ease;
+}
+
+body.night-mode header h1 {
+    color: #E8F0FE;
+}
+
+/* タブメニュー */
+.tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+    padding-bottom: 5px;
+    transition: border-bottom 1s ease;
+}
+
+body.night-mode .tabs {
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    color: #A0A0A0;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.tab-button.active {
+    color: #6C5B7B;
+    font-weight: bold;
+}
+
+body.night-mode .tab-button.active {
+    color: #E8F0FE;
+}
+
+.tab-button.active::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--primary-color);
+    border-radius: 3px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* 入力エリア */
+.input-group {
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #6C5B7B;
+    font-size: 0.95rem;
+    transition: color 1s ease;
+}
+
+body.night-mode .input-group label {
+    color: #D4C1EC;
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    padding: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    resize: none;
+    font-size: 0.95rem;
+    color: var(--text-color);
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.6);
+    transition: all 0.3s ease;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 8px rgba(212, 193, 236, 0.4);
+}
+
+/* 応援メッセージエリア */
+#message-container {
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    transition: background 1s ease, color 1s ease;
+}
+
+body.night-mode #message-container {
+    background: rgba(45, 39, 54, 0.9);
+    color: #F0E6FF;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#support-message {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ボタン */
+.button-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+.primary-btn {
+    background: var(--primary-color);
+    color: #6C5B7B;
+    border: none;
+    padding: 12px 40px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(212, 193, 236, 0.4);
+    transition: all 0.3s ease;
+}
+
+.primary-btn:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 193, 236, 0.6);
+}
+
+/* 「ありがとう」ボタン時のスタイル変更 */
+.primary-btn.thanks-btn {
+    background: var(--accent-color);
+    color: #8B5E5C;
+    box-shadow: 0 4px 15px rgba(255, 183, 178, 0.4);
+}
+
+.primary-btn.thanks-btn:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 6px 20px rgba(255, 183, 178, 0.6);
+}
+
+/* 履歴画面 */
+#history-list {
+    max-height: 350px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+#history-list::-webkit-scrollbar {
+    width: 6px;
+}
+#history-list::-webkit-scrollbar-thumb {
+    background-color: var(--primary-color);
+    border-radius: 3px;
+}
+
+.history-card {
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+    transition: background 1s ease, border 1s ease;
+}
+
+body.night-mode .history-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.history-date {
+    font-size: 0.8rem;
+    color: #999;
+    margin-bottom: 8px;
+    text-align: right;
+}
+
+.history-section {
+    margin-bottom: 8px;
+}
+
+.history-section:last-child {
+    margin-bottom: 0;
+}
+
+.history-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #8B7E9F;
+}
+
+.history-text {
+    margin: 3px 0 0 0;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    line-height: 1.4;
+}
+
+.no-history {
+    text-align: center;
+    color: #999;
+    padding: 40px 0;
+    font-size: 0.9rem;
+}
+
+.clear-btn-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+.clear-btn {
+    background: none;
+    border: 1px solid rgba(0,0,0,0.1);
+    color: #999;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+body.night-mode .clear-btn {
+    border-color: rgba(255,255,255,0.2);
+    color: #CCC;
+}
+
+.clear-btn:hover {
+    background: #FFB7B2;
+    color: white;
+    border-color: #FFB7B2;
+}

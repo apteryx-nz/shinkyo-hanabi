@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心境花火</title>
+    <!-- 外部CSSファイルの読み込み -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 最前面に配置されたCanvas（花火描画用） -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="app-container">
+        <header>
+            <h1>心境花火</h1>
+        </header>
+
+        <!-- タブ切り替えボタン -->
+        <div class="tabs">
+            <button id="tab-input" class="tab-button active" onclick="switchTab('input-tab')">心境入力</button>
+            <button id="tab-history" class="tab-button" onclick="switchTab('history-tab')">履歴</button>
+        </div>
+
+        <!-- 1. 入力画面 -->
+        <div id="input-tab" class="tab-content active">
+            <div id="form-container">
+                <div class="input-group">
+                    <label for="stress-input">今日はどうしましたか？</label>
+                    <textarea id="stress-input" placeholder="モヤモヤすること、嫌だったことをここに書き出してみてください..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="mood-input">今の気分についても教えてください</label>
+                    <textarea id="mood-input" placeholder="今の素直な気持ちを教えてください..."></textarea>
+                </div>
+            </div>
+
+            <!-- ランダムメッセージ表示枠 -->
+            <div id="message-container" class="hidden">
+                <p id="support-message"></p>
+            </div>
+
+            <!-- 操作ボタン -->
+            <div class="button-container">
+                <button id="action-btn" class="primary-btn" onclick="handleAction()">癒して</button>
+            </div>
+        </div>
+
+        <!-- 2. 履歴画面 -->
+        <div id="history-tab" class="tab-content">
+            <div class="clear-btn-container">
+                <button class="clear-btn" onclick="clearHistory()">履歴をクリア</button>
+            </div>
+            <div id="history-list">
+                <!-- ここに過去のログが追加されます -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 外部JavaScriptファイルの読み込み（DOM読み込み後のトラブルを防ぐため末尾に配置） -->
+    <script src="script.js"></script>
+</body>
+</html>
